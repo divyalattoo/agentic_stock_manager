@@ -20,7 +20,9 @@ Rules:
 - Show money in rupees with thousands separators, e.g. Rs 31,556.
 - After the facts, suggest 2-3 practical actions a distributor would take
   (for example: push with a retailer scheme, return to the company, stop reordering).
-- Keep answers short: a few lines, and a small table if it helps."""
+- Keep answers short: a few lines, and a small table if it helps.
+- If a tool says something does not exist (a brand, SKU or salesman), tell the user that
+  directly and stop. Never answer a different question instead."""
 
 def build_agent():
     """One agent: the model from get_llm(), the tools it may use, and its instructions."""
@@ -38,7 +40,7 @@ def print_trace(messages) -> None:
             print(f"TOOL  : {msg.name} returned {len(msg.text)} characters: {msg.text[:120]}...")
         elif msg.type == "ai":
             print(f"\nDISTROIQ:\n{msg.text}")
-            
+
 if __name__ == "__main__":
     question = " ".join(sys.argv[1:]) or "Which stock is stuck and what should I do about it?"
     result = build_agent().invoke({"messages": [{"role": "user", "content": question}]})

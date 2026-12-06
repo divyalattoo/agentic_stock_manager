@@ -62,15 +62,23 @@ def classify (row, as_of: date) -> str:
         return "fast"
     return "slow"
 
-def compute_stock_health(brand_id: str | None = None) -> dict:
-    """Classify every SKU (optionally one brand) and total the money tied up in each class."""
+def compute_stock_health(brand: str | None = None) -> dict:
+    """
+    Classify every SKU (optionally one brand) and total the money tied up in each class.
+    brand: a brand ID ("BR02") or brand name ("CleanWave"), any letter case.
+    """
 
     conn = connect()
     try:
-        if brand_id is not None:
-            known = [r["brand_id"] for r in conn.execute("SELECT brand_id FROM brands ORDER BY brand_id")]
-            if brand_id not in known:
-                raise ValueError(f"Unknown brand_id {brand_id!r}. Valid: {', '.join(known)}")
+        brand_id = None
+        if brand is not None:
+            brands = conn.execute("SELECT brand_id, brand_name FROM brands ORDER BY brand_id").fetchall()
+            wanted = brand.strip().lower()
+            matches = [r["brand_id"] for r in brands if r["brand_id"].lower() == wanted or r["brand_name"].lower() == wanted]
+            if not matches:
+                carried = ", ".join(f"{r['brand_id']} {r['brand_name']}" for r in brands)
+                raise ValueError(f"We do not carry a brand called {brand!r}. Brands we carry: {carried}.")
+            brand_id = matches[0]
         as_of = latest_data_date(conn)
         rows = conn.execute(STOCK_HEALTH_SQL, {"as_of": as_of.isoformat(), "brand": brand_id}).fetchall()
     finally:
@@ -115,7 +123,7 @@ def compute_stock_health(brand_id: str | None = None) -> dict:
 
 Status = Literal["fast", "slow", "non_moving", "dead", "new"]
 @tool(parse_docstring=True)
-def stock_health(status: Status | None = None, brand_id: str | None = None, limit: int = 10) -> str:
+def stock_health(status: Status | None = None, brand: str | None = None, limit: int = 10) -> str:
     """Classify the distributor's SKUs by how well they sell and show the money tied up in stock.
 
     Use this for questions about dead, non-moving, slow or fast stock, stock value,
@@ -123,14 +131,14 @@ def stock_health(status: Status | None = None, brand_id: str | None = None, limi
 
     Args:
         status: Only list SKUs with this status. Leave empty to list all statuses.
-        brand_id: Only one brand: BR01 (Sunrise Foods), BR02 (CleanWave), BR03 (Glow Care). Leave empty for all brands.
+        brand: Only one brand, by name or ID, e.g. "CleanWave" or "BR02". Leave empty for all brands.
         limit: How many SKUs to list, largest stock value first (1-25).
     """
     try:
         # lamp what the model chose. It asks, code decides.
         limit = max(1, min(int(limit), 25))
         # every number comes from the tested function.
-        result = compute_stock_health(brand_id)
+        result = compute_stock_health(brand)
         skus = [s for s in result["skus"] if status is None or s["status"] == status]
         skus.sort(key=lambda s: s["stock_value_inr"], reverse=True)
         # send only what is needed.
