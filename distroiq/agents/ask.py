@@ -22,7 +22,11 @@ Rules:
   (for example: push with a retailer scheme, return to the company, stop reordering).
 - Keep answers short: a few lines, and a small table if it helps.
 - If a tool says something does not exist (a brand, SKU or salesman), tell the user that
-  directly and stop. Never answer a different question instead."""
+  directly and stop. Never answer a different question instead.
+  - Every number you state must be copied exactly from a tool result.
+  Never add, subtract, average or work out percentages yourself.
+  If a figure you want is not in a tool result, leave it out.
+- "Stuck", "blocked" or "not moving" stock means BOTH dead and non_moving SKUs."""
 
 def build_agent():
     """One agent: the model from get_llm(), the tools it may use, and its instructions."""

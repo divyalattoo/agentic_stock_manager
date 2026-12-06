@@ -99,13 +99,16 @@ def compute_stock_health(brand: str | None = None) -> dict:
             "days_of_cover": round(row["qty_on_hand"] / avg_daily, 1) if avg_daily > 0 else None,
             "last_sale_date": row["last_sale_date"],
         })
-
+    # Summary
+    total_value = sum(s["stock_value_inr"] for s in skus)
     summary = {}
     for status in ["fast", "slow", "non_moving", "dead", "new"]:
         group = [s for s in skus if s["status"] == status]
+        group_value = sum(s["stock_value_inr"] for s in group)
         summary[status] = {
             "sku_count": len(group),
-            "stock_value_inr": round(sum(s["stock_value_inr"] for s in group), 2),
+            "stock_value_inr": round(group_value, 2),
+            "share_of_stock_value_pct": round(100 * group_value / total_value, 1) if total_value else 0.0,
         }
 
     return {
