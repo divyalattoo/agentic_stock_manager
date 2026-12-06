@@ -18,7 +18,7 @@ STUCK = ("dead", "non_moving")
 
 class SkuAction (BaseModel):
     """One recommended action for one stuck SKU."""
-    sku_id: str = Field(discription="sku id exactly as it appears in the tool results, e.g. SKU020 ")
+    sku_id: str = Field(description="sku id exactly as it appears in the tool results, e.g. SKU020 ")
     action: Literal["return_to_company", "retailer_scheme", "liquidate", "stop_reorder"] = Field(
         description="The single best action for this SKU"
     )
@@ -60,9 +60,40 @@ def verify_and_enrich(plan: StockActionPlan, stuck: list[dict]) -> tuple[list[di
     rows, problems = [], []
     for item in plan.actions:
         sku = facts.get(item.sku_id)
+        # this step is only because model is generative, so it can add random sku or write wronge code in the plan
+        # we are just vetting the plan generated for clealyness via checking sku_ids of input vs plan output
         if sku is None:
             problems.append(f"{item.sku_id}: not one of the stuck SKUs")
             continue
+        # correct results some from input facts some from iyem.plan - clean data
+        rows.append({
+            "sku_id": item.sku_id, "sku_name": sku["sku_name"], "status": sku["status"],
+            "action": item.action, "qty_on_hand": sku["qty_on_hand"],
+            "stock_value_inr": sku["stock_value_inr"], "reason": item.reason,
+        })
 
-        # Wait chose action gets stuck skus only via compute stock health. to compute stock health -> stuck sku -> in plan
-        # if we use plan and stuck dict they both have same status in stuck asku then what the hell if sku is None and not one of the stuck skus means or comefrom?
+    planned = {item.sku_id for item in plan.actions}
+    for sku_id in facts:
+        if sku_id not in planned:
+            problems.append(f"{sku_id}: stuck, but the plan has no action for it")
+
+    return rows, problems
+
+# main - 
+
+if __name__ == "__main__":
+    stuck = get_stuck_skus()
+    plan = choose_actions(stuck)
+    rows, problems = verify_and_enrich(plan, stuck)
+
+    print(f"SUMMARY: {plan.summary}\n")
+    for r in sorted(rows, key=lambda r: r["stock_value_inr"], reverse=True):
+        print(f"{r['sku_id']}  {r['sku_name']:<22} {r['status']:<11} {r['action']:<18} "
+              f"qty {r['qty_on_hand']:>4}  Rs {r['stock_value_inr']:>9,.0f}  {r['reason']}")
+    print(f"\nTotal stock covered by the plan: Rs {sum(r['stock_value_inr'] for r in rows):,.0f}")
+    print("PROBLEMS:" if problems else "PROBLEMS: none")
+    for p in problems:
+        print(f"  - {p}")
+
+
+
