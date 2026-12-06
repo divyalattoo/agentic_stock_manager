@@ -16,6 +16,7 @@ def get_llm(provider:str | None = None):
         return init_chat_model(
             config.GROQ_MODEL_ID,
             model_provider = "groq",
+            temperature=0,
             max_retries = 5,
         )
 
@@ -24,6 +25,7 @@ def get_llm(provider:str | None = None):
             config.BEDROCK_MODEL_ID,
             model_provider="bedrock_converse",
             region_name=config.AWS_REGION,
+            temperature=0,
         )
 
     raise ValueError(
