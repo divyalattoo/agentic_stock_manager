@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# environment and caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+
+# generated data (rebuild with distroiq.data_gen.masters + transactions)
+data/
+
+# not my work / private notes
+weekend-sessions-main/
+ai-bootcamp-kb/
