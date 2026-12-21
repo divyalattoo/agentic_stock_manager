@@ -63,6 +63,10 @@ def normalize(text: str) -> str:
     """Models often write special hyphens (Anti‑Dandruff). Make them plain so names match."""
     for odd in ("\u2010", "\u2011", "\u2012", "\u2013", "\u2014"):
         text = text.replace(odd, "-")
+    for odd in ("\u2018", "\u2019"):                                  # ‘ and ’
+        text = text.replace(odd, "'")
+    for odd in ("\u00a0", "\u2009", "\u202f"):                        # no-break, thin, narrow no-break spaces
+        text = text.replace(odd, " ")
     return text
 
 def run_once(agent, question:str) -> Run:
