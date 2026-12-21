@@ -15,6 +15,8 @@ DistroIQ is the capstone: an AI operations analyst for an FMCG distributor (one 
 | 07 The Agent Loop by Hand | The hand-written loop, requests vs data, why models produce tool calls, bind_tools, allow-list, tool_call_id, step cap, token growth |
 | 08 Tools and the First Agent | The four layers, connection handling, what the model sees (JSON Schema), tool rules, the create_agent version (ask.py), failures in traces and their fixes, the triage method |
 | 09 Temperature and Sampling | Softmax with temperature and a worked example, top-k and top-p, what T = 0 does and does not guarantee, which temperature for which task |
+| 10 Workflow vs Agent | Who decides the steps; the right-sizing ladder; why plan.py is a workflow; "is this just an app?" answered |
+| 11 Structured Output | Pydantic forms, with_structured_output vs response_format, the stuck-stock workflow, model output as untrusted input, course sources |
 
 ## Roadmap
 

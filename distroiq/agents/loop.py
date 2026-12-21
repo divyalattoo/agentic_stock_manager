@@ -7,6 +7,8 @@ from distroiq.agents.ask import SYSTEM_PROMPT, print_trace
 from distroiq.llm import get_llm
 from distroiq.tools.stock import stock_health
 
+import time
+
 # The toolbox: name -> tool. The model can only ask for names in here.
 TOOLS = {t.name: t for t in [stock_health]}
 MAX_STEPS = 6
@@ -36,9 +38,16 @@ def run_agent(question: str) -> list:
     messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(question)]
 
     for step in range(1, MAX_STEPS + 1):
+        started = time.perf_counter()
         reply = llm.invoke(messages)
+        seconds = time.perf_counter() - started
+
         messages.append(reply)
-        print(f"[step {step}] model replied with {len(reply.tool_calls)} tool call(s)")
+        usage = reply.usage_metadata or {}
+        print(f"[step {step}] model replied with {len(reply.tool_calls)} tool call(s) | "
+              f"in {usage.get('input_tokens', '?'):>5} out {usage.get('output_tokens', '?'):>4} tokens | "
+              f"{seconds:.1f}s"
+              )
 
         # no tool calls = the model has its answer. Stop.
         if not reply.tool_calls:
@@ -59,4 +68,7 @@ def run_agent(question: str) -> list:
 if __name__ == "__main__":
     question = " ".join(sys.argv[1:]) or "Which stock is stuck and what should I do about it?"
     # takes question and include it in message with system prompt inside run_agent function
-    print_trace(run_agent(question))
+    messages = run_agent(question)
+    print_trace(messages)
+    from distroiq.usage import summarize
+    print(f"\nRUN TOTAL: {summarize(messages)}")

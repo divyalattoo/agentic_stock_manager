@@ -14,11 +14,11 @@ DistroIQ has three agent files that look different:
 |---|---|---|---|
 | 1 | `distroiq/agents/loop.py` | A loop written by hand | The mechanism itself: exactly what happens between a question and an answer |
 | 2 | `distroiq/agents/ask.py` | `create_agent` | The same agent using the shortcut, so attention goes to the agent's behaviour |
-| 3 | `distroiq/agents/plan.py` | `create_agent` with `response_format` | An agent whose answer is a typed object that code can check |
+| 3 | `distroiq/agents/plan.py` | No agent: a workflow with `with_structured_output` | Fixed steps where code fetches facts and the model only fills a typed form |
 
 The lessons were built in a different order (`ask.py` in Lesson 1.4, `loop.py` in Lesson 2.1), but the concepts read best mechanism first, shortcut second.
 
-They are not three kinds of agent. `ask.py` and `loop.py` do the same job in two ways; `plan.py` uses the shortcut again because it needs a feature the hand-written loop lacks.
+`ask.py` and `loop.py` are the same agent built two ways. `plan.py` is deliberately not an agent: its steps never change, so code runs them and the model only judges (see Workflow vs Agent). A first version of `plan.py` used `create_agent` with a tool; it was redesigned because the model's freedom to choose steps added only failure modes and fetched the data twice.
 
 ## Mental Model
 
@@ -54,9 +54,9 @@ Knowing this means that when a built agent misbehaves, you know which step to in
 
 With the mechanism understood, `create_agent` replaces the hand-written loop with one call, so the code stays short and attention goes to the agent's behaviour: reading traces, spotting invented numbers, and fixing failures in the right layer. Everything learned there (tool rules, prompt rules, the triage method) applies regardless of how the loop is built.
 
-### plan.py (Lesson 2.2): back to the shortcut, for a built-in feature
+### plan.py (Lesson 2.2): not every task needs an agent
 
-The goal was structured output: a validated `StockActionPlan` object instead of prose. `create_agent(..., response_format=ToolStrategy(StockActionPlan))` provides that directly. Doing it in the hand loop would mean writing the form submission, validation and retry logic yourself.
+The goal was structured output: a validated `StockActionPlan` object instead of prose. Because the steps are fixed, `plan.py` uses no loop at all: code fetches the stuck SKUs, `get_llm().with_structured_output(StockActionPlan)` returns the form, and code verifies it. When an agent does need to finish with a form, `create_agent(..., response_format=ToolStrategy(Form))` provides that; doing it in the hand loop would mean writing the form submission, validation and retry logic yourself.
 
 ## The Details That Matter: What create_agent Adds
 
@@ -66,7 +66,7 @@ The goal was structured output: a validated `StockActionPlan` object instead of 
 |---|---|---|
 | Call model, run tools, repeat | Yes | Yes |
 | Step cap | `MAX_STEPS` | Recursion limit |
-| Structured output (`response_format`) | Would have to be written | Built in (used by `plan.py`) |
+| Structured output (`response_format`) | Would have to be written | Built in (for agents that must end with a form) |
 | Memory across turns (checkpointer) | No | Yes (Module 3) |
 | Pause for human approval (`interrupt`) | No | Yes (Module 6) |
 | Streaming steps to a UI | No | Yes (Module 9) |
