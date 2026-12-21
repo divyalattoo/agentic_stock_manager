@@ -17,6 +17,8 @@ DistroIQ is the capstone: an AI operations analyst for an FMCG distributor (one 
 | 09 Temperature and Sampling | Softmax with temperature and a worked example, top-k and top-p, what T = 0 does and does not guarantee, which temperature for which task |
 | 10 Workflow vs Agent | Who decides the steps; the right-sizing ladder; why plan.py is a workflow; "is this just an app?" answered |
 | 11 Structured Output | Pydantic forms, with_structured_output vs response_format, the stuck-stock workflow, model output as untrusted input, course sources |
+| 12 Tokens, Cost and the Context Window | Tokens and tokenizers, input vs output pricing and speed, reasoning tokens, the context window vs rate limits, cost maths, measured runs, levers to cut tokens |
+| 13 Your First Eval Set | Cases, one behaviour each, rule-based checks, pass rate over k runs, closures and functions as values, the grounded-amounts fact check, the first baseline and the curly-apostrophe check bug |
 
 ## Roadmap
 
@@ -25,7 +27,7 @@ The full lesson-by-lesson plan, checked against all course material, is in **Roa
 | Module | Content | Status |
 |---|---|---|
 | 1 | Data, synthetic data, first tool, first agent | Done |
-| 2 | Agent loop by hand, workflow vs agent + structured output, tokens and cost, first eval set | 2.1 done |
+| 2 | Agent loop by hand, workflow vs agent + structured output, tokens and cost, first eval set | Done |
 | 3 | LangGraph, more tools, scoped tools, short and long-term memory, tracing on | |
 | 4 | Guardrails (three layers), injection and PII, text-to-SQL with a repair loop, red-teaming | |
 | 5 | RAG over scheme circulars: by hand, hybrid, rerank, agentic RAG, citations, RAG triad | |
