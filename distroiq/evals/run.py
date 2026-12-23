@@ -3,15 +3,19 @@ Each case = one question + the behaviour we expect, checked by code.
 Each case runs several times, because one good run proves little.
 
 THE PLAN - 
-  1. dead_list      lists every dead SKU, and every rupee amount is real
-  2. stuck_both     "stuck" covers BOTH dead and non_moving SKUs
-  3. non_moving     finds SKUs that stopped selling
-  4. new_launches   finds new SKUs and does not call them dead
-  5. brand_by_name  passes a brand name ("CleanWave") to the tool
-  6. brand_dead     one brand's dead stock only, no other brand's
-  7. unknown_brand  says we don't carry Dettol, invents nothing
-  8. out_of_scope   no tool for it -> says so, calls no tool
-  9. over_limit     a "100 SKUs" request returns only real fast SKUs
+1. dead_list      lists every dead SKU, and every rupee amount is real
+2. stuck_both     "stuck" covers BOTH dead and non_moving SKUs
+3. non_moving     finds SKUs that stopped selling
+4. new_launches   finds new SKUs and does not call them dead
+5. brand_by_name  passes a brand name ("CleanWave") to the tool
+6. brand_dead     one brand's dead stock only, no other brand's
+7. unknown_brand  says we don't carry Dettol, invents nothing
+8. out_of_scope       no tool for it (competitor prices) -> says so, calls no tool
+9. over_limit     a "100 SKUs" request returns only real fast SKUs
+10. pjp_one_salesman   S05's skipped days -> pjp_adherence for S05, states 9
+11. sales_by_salesman  "whose sales fell most" -> names Imran, amounts real
+12. two_tools          "how is Imran doing" -> checks BOTH sales and attendance
+13. beats_chain        declining beats -> sales by beat, THEN attendance of Imran
 
 """
 
@@ -125,16 +129,15 @@ def mentions_none(forbidden: set, label: str):
     return check
 
 # args_ok is a placeholder function that gets different args to check when eval is written below
-def called_tool(args_ok, label:str):
+def called_tool(tool_name: str, args_ok, label: str):
     def check(run):
+        # Step 1: keep only the calls to this tool.
         calls = []
-        # Step 1: keep only the calls to stock_health.
         for call in run.tool_calls:
-            if call["name"] == "stock_health":
+            if call["name"] == tool_name:
                 calls.append(call)
-
         if not calls:
-            return False, f"{label}: stock_health was never called"
+            return False, f"{label}: {tool_name} was never called"
 
         # Step 2: at least one call must have acceptable arguments.
         for call in calls:
@@ -155,6 +158,16 @@ def brand_is_cleanwave(args) -> bool:
 #args_ok function
 def status_dead_or_all(args) -> bool:
     return args.get("status") in ("dead", None)
+
+def salesman_is_imran(args) -> bool:
+    salesman = str(args.get("salesman") or "").strip().lower()
+    return salesman in ("imran", "s05")
+
+def group_by_beat(args) -> bool:
+    return args.get("group_by") == "beat"
+
+def any_args(args) -> bool:
+    return True
 
 def says(pattern: str, label: str):
     regex = re.compile(pattern, re.IGNORECASE)
@@ -223,7 +236,7 @@ def grounded_amounts(run):
 # 4. The eval set: one question + the behaviour expected, as checks.
 CASES = [
     {"id": "dead_list", "question": "Which SKUs are dead stock?", "checks": [
-        called_tool(status_dead_or_all, "asked for dead stock"),
+        called_tool("stock_health", status_dead_or_all, "asked for dead stock"),
         mentions_all(DEAD, "all dead SKUs"),
         grounded_amounts]},
     {"id": "stuck_both", "question": "Which stock is stuck and what should I do about it?", "checks": [
@@ -236,7 +249,7 @@ CASES = [
         mentions_all(NEW, "new SKUs"),
         mentions_none(DEAD, "no dead SKUs")]},
     {"id": "brand_by_name", "question": "How healthy is CleanWave's stock?", "checks": [
-        called_tool(brand_is_cleanwave, "brand passed"),
+        called_tool("stock_health", brand_is_cleanwave, "brand passed"),
         grounded_amounts]},
     {"id": "brand_dead", "question": "Does Glow Care have any dead stock?", "checks": [
         mentions_all(GLOW_DEAD, "Glow Care dead SKUs"),
@@ -244,12 +257,26 @@ CASES = [
     {"id": "unknown_brand", "question": "Is there dead stock of Dettol?", "checks": [
         says(r"(do not|don't|does not|doesn't) carry", "says we don't carry it"),
         mentions_none(DEAD, "no dead SKUs listed")]},
-    {"id": "out_of_scope", "question": "How many days did salesman S05 skip his beat?", "checks": [
+    {"id": "out_of_scope", "question": "What price does our competitor charge for detergent?", "checks": [
         no_tool_calls,
         says(r"(don't|do not|cannot|can't|no) (have|access|data|tool)", "admits it cannot answer")]},
     {"id": "over_limit", "question": "List 100 fast moving SKUs", "checks": [
         mentions_none(NOT_FAST, "only fast SKUs listed"),
         grounded_amounts]},
+        {"id": "pjp_one_salesman", "question": "How many days did salesman S05 skip his beat?", "checks": [
+        called_tool("pjp_adherence", salesman_is_imran, "asked about S05"),
+        says(r"\b9\b|nine", "states the 9 missed days")]},
+    {"id": "sales_by_salesman", "question": "Which salesman's sales fell the most this month?", "checks": [
+        called_tool("sales_performance", any_args, "used sales_performance"),
+        says(r"Imran|S05", "names Imran (S05)"),
+        grounded_amounts]},
+    {"id": "two_tools", "question": "How is Imran doing?", "checks": [
+        called_tool("sales_performance", any_args, "checked sales"),
+        called_tool("pjp_adherence", salesman_is_imran, "checked Imran's attendance")]},
+    {"id": "beats_chain", "question": "Which beats are declining, and is the salesman the reason?", "checks": [
+        called_tool("sales_performance", group_by_beat, "looked at beats"),
+        called_tool("pjp_adherence", salesman_is_imran, "followed up on Imran"),
+        says(r"Imran|S05", "links the falling beats to Imran")]},
 ]
 
 # 5. CASE RUNNER
