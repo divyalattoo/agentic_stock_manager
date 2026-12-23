@@ -8,11 +8,11 @@ from distroiq.llm import get_llm
 from distroiq.tools.stock import stock_health
 from distroiq.tools.field import pjp_adherence
 from distroiq.tools.sales import sales_performance
-
+from distroiq.tools.registry import ALL_TOOLS
 import time
 
 # The toolbox: name -> tool. The model can only ask for names in here.
-TOOLS = {t.name: t for t in [stock_health, sales_performance, pjp_adherence]}
+TOOLS = {t.name: t for t in ALL_TOOLS}
 MAX_STEPS = 6
 
 def run_tool(call: dict) -> str:

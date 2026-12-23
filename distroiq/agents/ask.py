@@ -11,7 +11,7 @@ from distroiq.llm import get_llm
 from distroiq.tools.stock import stock_health
 from distroiq.tools.field import pjp_adherence
 from distroiq.tools.sales import sales_performance
-
+from distroiq.tools.registry import ALL_TOOLS
 SYSTEM_PROMPT = """You are DistroIQ, an operations analyst for an FMCG distributor in Bengaluru.
 You answer questions from the distributor's owner and area managers.
 
@@ -38,7 +38,7 @@ Rules:
 
 def build_agent():
     """One agent: the model from get_llm(), the tools it may use, and its instructions."""
-    return create_agent(model=get_llm(), tools=[stock_health, sales_performance, pjp_adherence], system_prompt=SYSTEM_PROMPT)
+    return create_agent(model=get_llm(), tools=ALL_TOOLS, system_prompt=SYSTEM_PROMPT)
 
 def print_trace(messages) -> None:
     """Show every step of the loop: question -> tool calls -> tool results -> answer."""

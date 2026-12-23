@@ -14,6 +14,7 @@ from distroiq.llm import get_llm
 from distroiq.tools.stock import stock_health
 from distroiq.tools.field import pjp_adherence
 from distroiq.tools.sales import sales_performance
+from distroiq.tools.registry import ALL_TOOLS
 
 # 1. INSTRUCTIONS AND TOOLS -- what the agent is told, and what it may use
 
@@ -41,7 +42,7 @@ Rules:
 
 
 TOOLS = {}
-for tool in [stock_health, sales_performance, pjp_adherence]:
+for tool in ALL_TOOLS:
     TOOLS[tool.name] = tool
 
 def run_tool(call: dict) -> str:
