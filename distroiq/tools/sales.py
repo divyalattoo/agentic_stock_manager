@@ -1,4 +1,6 @@
 """Sales performance: net sales now vs the period before, grouped by salesman, beat or brand.
+Use this for questions about sales totals, revenue, growth or decline by salesman, beat(route) or brand.
+It does not list individual SKUs; for SKU-level questions use stock_health.
 
 Layer 2 (compute_sales) is pure business logic, testable without a model.
 Layer 3 (the sales_performance tool) is the adapter the agent calls.
