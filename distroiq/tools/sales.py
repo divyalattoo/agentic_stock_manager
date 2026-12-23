@@ -72,6 +72,14 @@ def compute_sales(group_by: str, days: int = 30) -> dict:
         names = {}
         for row in conn.execute(NAME_SQL[group_by]):
             names[row["id"]] = row["name"]
+
+        beat_salesman = {}
+        if group_by == "beat":
+            for row in conn.execute(
+                """SELECT DISTINCT p.beat_id, s.salesman_id, s.name
+                   FROM pjp p JOIN salesmen s ON s.salesman_id = p.salesman_id"""
+            ):
+                beat_salesman[row["beat_id"]] = f"{row['salesman_id']} {row['name']}"
     finally:
         conn.close()
 
@@ -84,14 +92,17 @@ def compute_sales(group_by: str, days: int = 30) -> dict:
             change_pct = round(100 * (net_now - net_before) / net_before, 1)
         else:
             change_pct = None
-        groups.append({
+        group = {
             "id": row["group_id"],
             "name": names.get(row["group_id"], row["group_id"]),
             "net_sales_inr": net_now,
             "previous_period_inr": net_before,
             "change_pct": change_pct,
             "invoices": row["invoices_now"],
-        })
+        }
+        if group_by == "beat":
+            group["covered_by"] = beat_salesman.get(row["group_id"])
+        groups.append(group)
 
     # biggest drop first, so problems lead.
     def change_for_sorting(group):
