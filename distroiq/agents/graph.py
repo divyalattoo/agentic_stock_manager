@@ -11,7 +11,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
 from distroiq.llm import get_llm
-from distroiq.tools.stock import stock_health  
+from distroiq.tools.stock import stock_health
+from distroiq.tools.field import pjp_adherence
+from distroiq.tools.sales import sales_performance
 
 # 1. INSTRUCTIONS AND TOOLS -- what the agent is told, and what it may use
 
@@ -34,7 +36,7 @@ Rules:
 
 
 TOOLS = {}
-for tool in [stock_health]:
+for tool in [stock_health, sales_performance, pjp_adherence]:
     TOOLS[tool.name] = tool
 
 def run_tool(call: dict) -> str:
