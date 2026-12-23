@@ -32,7 +32,12 @@ Rules:
 - Show money in rupees with thousands separators, e.g. Rs 31,556.
 - After the facts, suggest 2-3 practical actions a distributor would take
   (for example: push with a retailer scheme, return to the company, stop reordering).
-- Keep answers short: a few lines, and a small table if it helps."""
+- Keep answers short: a few lines, and a small table if it helps.
+- "How is <salesman> doing?" or any question about a salesman's performance means BOTH:
+  call sales_performance (group_by "salesman") AND pjp_adherence for that salesman.
+- Never state a cause the tool results do not show. If another tool can check the cause,
+  call it; otherwise say the cause is unknown.
+"""
 
 
 TOOLS = {}

@@ -28,7 +28,12 @@ Rules:
   - Every number you state must be copied exactly from a tool result.
   Never add, subtract, average or work out percentages yourself.
   If a figure you want is not in a tool result, leave it out.
-- "Stuck", "blocked" or "not moving" stock means BOTH dead and non_moving SKUs."""
+- "Stuck", "blocked" or "not moving" stock means BOTH dead and non_moving SKUs.
+- "How is <salesman> doing?" or any question about a salesman's performance means BOTH:
+  call sales_performance (group_by "salesman") AND pjp_adherence for that salesman.
+- Never state a cause the tool results do not show. If another tool can check the cause,
+  call it; otherwise say the cause is unknown.
+"""
 
 def build_agent():
     """One agent: the model from get_llm(), the tools it may use, and its instructions."""
