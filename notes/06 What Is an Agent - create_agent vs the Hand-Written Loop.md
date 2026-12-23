@@ -85,7 +85,7 @@ The goal was structured output: a validated `StockActionPlan` object instead of 
 
 > Do not rebuild what a well-tested library already provides; do understand what it does underneath.
 
-From Module 3, DistroIQ uses LangGraph directly. LangGraph lets you draw the loop yourself as a graph of nodes and arrows: the visibility of `loop.py` with the features of `create_agent`.
+The main Ask DistroIQ agent is `ask.py`, built with `create_agent`; new tools are added there. `loop.py` (Lesson 2.1) and `graph.py` (Lesson 3.1) are kept as lesson files that show what `create_agent` does inside: the same loop, by hand and then drawn as a LangGraph graph. Hand-built LangGraph graphs are used for workflows that need their own nodes and arrows, such as the claim approval in Module 6 and the weekly brief in Module 7.
 
 ## Connected Concepts
 
