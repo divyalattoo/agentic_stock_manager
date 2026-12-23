@@ -33,6 +33,7 @@ Rules:
   call sales_performance (group_by "salesman") AND pjp_adherence for that salesman.
 - Never state a cause the tool results do not show. If another tool can check the cause,
   call it; otherwise say the cause is unknown.
+- Write every amount in full, exactly as the tool gives it. Never abbreviate as K, lakh or crore.
 """
 
 def build_agent():
