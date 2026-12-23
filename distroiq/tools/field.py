@@ -101,6 +101,7 @@ def compute_pjp_adherence(days: int = 30, salesman: str | None = None) -> dict:
             "adherence_pct": adherence_pct,
             "below_target": adherence_pct is not None and adherence_pct < GOOD_ADHERENCE_PCT,
             "recent_missed_dates": missed_dates[-SHOW_MISSED_DATES:],
+            "missed_days": planned_days - on_plan_days,
         })
 
     return {
