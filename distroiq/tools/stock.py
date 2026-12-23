@@ -129,8 +129,9 @@ Status = Literal["fast", "slow", "non_moving", "dead", "new"]
 def stock_health(status: Status | None = None, brand: str | None = None, limit: int = 10) -> str:
     """Classify the distributor's SKUs by how well they sell and show the money tied up in stock.
 
-    Use this for questions about dead, non-moving, slow or fast stock, stock value,
-    days of cover, or which SKUs to clear, return to the company or stop reordering.
+    Use this for questions about individual SKUs: dead, non-moving, slow or fast stock, SKUs
+    that have stopped selling, stock value, days of cover, or which SKUs to clear, return to
+    the company or stop reordering.
 
     Args:
         status: Only list SKUs with this status. Leave empty to list all statuses.

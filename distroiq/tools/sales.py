@@ -131,6 +131,7 @@ def sales_performance(group_by : GroupBy, days: int = 30) -> str:
 
     Use this for questions about sales, revenue, growth or decline, and which salesman,
     beat (route) or brand is doing better or worse. Groups are sorted biggest drop first.
+    It does not list individual SKUs; for SKU-level questions use stock_health.
 
     Args:
         group_by: Compare sales by "salesman", "beat" or "brand".
